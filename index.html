@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower of Hanoi</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="game-container">
+        <header>
+            <h1>Tower of Hanoi</h1>
+            <p class="game-description">Move all the disks from one rod to another following specific rules.</p>
+        </header>
+        
+        <div class="game-info" role="region" aria-label="Game controls and stats">
+            <div class="stats">
+                <div class="moves" aria-live="polite">Moves: <span id="move-counter">0</span></div>
+                <div class="timer">Time: <span id="timer">00:00</span></div>
+                <div class="best">
+                    Best: <span id="best-moves">-</span> moves • <span id="best-time">--:--</span>
+                </div>
+                <div class="difficulty">Difficulty: <span id="difficulty-label">Intermediate</span></div>
+                <div class="rating">
+                    Rating:
+                    <span class="stars" id="rating-stars" aria-label="Performance rating" title="Performance rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <select id="disk-count" aria-label="Select number of disks">
+                    <option value="3">3 Disks</option>
+                    <option value="4">4 Disks</option>
+                    <option value="5">5 Disks</option>
+                    <option value="6">6 Disks</option>
+                    <option value="7">7 Disks</option>
+                </select>
+                <button id="new-game" aria-label="Start a new game"><i class="fas fa-rotate"></i> New Game</button>
+                <button id="continue-game" aria-label="Continue saved game" hidden><i class="fas fa-forward"></i> Continue</button>
+                <button id="pause-btn" aria-pressed="false" aria-label="Pause the game"><i class="fas fa-pause"></i> Pause</button>
+                <button id="hint-btn" aria-label="Show a hint"><i class="fas fa-lightbulb"></i> Hint</button>
+                <button id="undo-btn" aria-label="Undo last move" disabled><i class="fas fa-undo"></i> Undo</button>
+                <button id="redo-btn" aria-label="Redo last undone move" disabled><i class="fas fa-redo"></i> Redo</button>
+                <button id="history-toggle" aria-expanded="false" aria-controls="history-panel"><i class="fas fa-list"></i> History</button>
+                <button id="mute-btn" aria-pressed="false" aria-label="Toggle sound"><i class="fas fa-volume-up"></i></button>
+                <button id="solve-btn" aria-label="Auto solve with optimal moves"><i class="fas fa-robot"></i> Solve</button>
+                <button id="go-pro-btn" aria-label="Activate Pro License"><i class="fas fa-crown"></i> Go Pro</button>
+            </div>
+        </div>
+
+        <div id="ad-top-banner" class="ad-slot ad-top-banner" role="region" aria-label="Advertisement"></div>
+
+        <div class="game-board" role="application" aria-label="Tower of Hanoi board">
+            <div id="pause-overlay" class="pause-overlay" hidden>
+                <div class="pause-message"><i class="fas fa-pause"></i> Paused</div>
+            </div>
+            <div class="tower" id="tower-1" data-tower="1" role="button" tabindex="0" aria-label="Tower 1">
+                <div class="rod"></div>
+                <div class="base"></div>
+            </div>
+            <div class="tower" id="tower-2" data-tower="2" role="button" tabindex="0" aria-label="Tower 2">
+                <div class="rod"></div>
+                <div class="base"></div>
+            </div>
+            <div class="tower" id="tower-3" data-tower="3" role="button" tabindex="0" aria-label="Tower 3">
+                <div class="rod"></div>
+                <div class="base"></div>
+            </div>
+        </div>
+
+        <aside id="history-panel" class="history-panel" aria-label="Move history" hidden>
+            <h3>Move History</h3>
+            <ul id="move-history" aria-live="polite"></ul>
+        </aside>
+
+        <div id="ad-in-content" class="ad-slot ad-in-content" role="region" aria-label="Advertisement"></div>
+
+        <div class="features">
+            <h3>Features:</h3>
+            <ul>
+                <li>Multiple Disk Levels (3-7 disks)</li>
+                <li>Step Counter</li>
+                <li>Responsive Design</li>
+            </ul>
+        </div>
+
+        <div class="game-meta">
+            <div class="category">Category: Puzzle</div>
+            <div class="tags">Tags: Logic, Strategy</div>
+            <div class="technologies">Built with: JavaScript, HTML5, CSS3</div>
+        </div>
+    </div>
+
+    <div id="win-message" class="modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
+        <div class="modal-content">
+            <h2 id="win-title">Congratulations! 🎉</h2>
+            <p>You've solved the puzzle in <span id="final-moves">0</span> moves and <span id="final-time">00:00</span>.</p>
+            <p>Minimal possible moves: <span id="minimal-moves">0</span></p>
+            <div class="modal-actions">
+                <button id="play-again"><i class="fas fa-rotate-right"></i> Play Again</button>
+                <button id="next-level"><i class="fas fa-arrow-up"></i> Next Level</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ad-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="ad-modal-title" style="display:none;">
+        <div class="modal-content">
+            <h2 id="ad-modal-title">Sponsored</h2>
+            <div id="ad-modal-slot" class="ad-slot"></div>
+            <div class="modal-actions">
+                <button id="ad-modal-close"><i class="fas fa-times"></i> Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="license-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="license-title" style="display:none;">
+        <div class="modal-content">
+            <h2 id="license-title"><i class="fas fa-crown"></i> Activate Pro</h2>
+            <p>Enter your license key to remove ads and unlock Pro.</p>
+            <div class="license-form">
+                <input id="license-input" type="text" placeholder="Enter license key" aria-label="License key" />
+            </div>
+            <div class="modal-actions">
+                <button id="license-verify-btn"><i class="fas fa-check"></i> Verify</button>
+                <button id="license-remove-btn" style="display:none;"><i class="fas fa-ban"></i> Remove License</button>
+                <button id="license-close-btn"><i class="fas fa-times"></i> Close</button>
+            </div>
+            <div id="license-status" aria-live="polite" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <div id="aria-live" class="visually-hidden" aria-live="polite"></div>
+
+    <div id="ad-sticky-footer" class="ad-sticky" role="region" aria-label="Advertisement" hidden>
+        <button id="ad-sticky-close" class="ad-close" aria-label="Close ad"><i class="fas fa-times"></i></button>
+        <div id="ad-sticky-slot" class="ad-slot"></div>
+    </div>
+
+    <footer class="support-footer" role="contentinfo" aria-label="Support and contact">
+        <p>For support, licensing, or custom development inquiries:</p>
+        <p>Email: <a href="mailto:help@rskworld.in">help@rskworld.in</a> • Phone/WhatsApp: <a href="tel:+919330539277">+91 9330539277</a></p>
+        <p>Website: <a href="https://rskworld.in" target="_blank" rel="noopener">RSK World</a> • Business Inquiries: <a href="mailto:help@rskworld.in">help@rskworld.in</a></p>
+        <p>🤝 Contributing</p>
+    </footer>
+
+    <script src="game.js"></script>
+</body>
+</html>
